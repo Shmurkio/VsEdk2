@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <VsEdk2Include>$(MSBuildThisFileDirectory)Include</VsEdk2Include>
+    <VsEdk2Library>$(MSBuildThisFileDirectory)Lib\X64\VsEdk2.lib</VsEdk2Library>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>
+        $(VsEdk2Include);$(VsEdk2Include)\MdePkg;$(VsEdk2Include)\MdePkg\X64;
+        $(VsEdk2Include)\MdeModulePkg;$(VsEdk2Include)\ShellPkg;
+        $(VsEdk2Include)\ArmPkg;$(VsEdk2Include)\ArmPlatformPkg;$(VsEdk2Include)\ArmVirtPkg;
+        $(VsEdk2Include)\CryptoPkg;$(VsEdk2Include)\DynamicTablesPkg;$(VsEdk2Include)\EmbeddedPkg;
+        $(VsEdk2Include)\EmulatorPkg;$(VsEdk2Include)\FmpDevicePkg;$(VsEdk2Include)\IntelFsp2Pkg;
+        $(VsEdk2Include)\IntelFsp2WrapperPkg;$(VsEdk2Include)\ManageabilityPkg;$(VsEdk2Include)\NetworkPkg;
+        $(VsEdk2Include)\OvmfPkg;$(VsEdk2Include)\PcAtChipsetPkg;$(VsEdk2Include)\PrmPkg;
+        $(VsEdk2Include)\RedfishPkg;$(VsEdk2Include)\SecurityPkg;$(VsEdk2Include)\SourceLevelDebugPkg;
+        $(VsEdk2Include)\StandaloneMmPkg;$(VsEdk2Include)\TcgTpmPkg;$(VsEdk2Include)\UefiCpuPkg;
+        $(VsEdk2Include)\UefiPayloadPkg;$(VsEdk2Include)\UnitTestFrameworkPkg;%(AdditionalIncludeDirectories)
+      </AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>$(VsEdk2Library);%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+</Project>
