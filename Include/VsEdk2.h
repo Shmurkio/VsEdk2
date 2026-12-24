@@ -1,6 +1,11 @@
 #pragma once
 
 #ifdef __cplusplus
+#ifdef NULL
+#pragma push_macro("NULL")
+#undef NULL
+#define VSEDK2_RESTORE_NULL
+#endif
 extern "C"
 {
 #endif
@@ -48,10 +53,17 @@ EFI_STATUS EFIAPI UefiMain(
 #if defined(VSEDK2_DXE_RUNTIME_DRIVER)
 #include <Library/UefiRuntimeLib.h>
 
-// Call before returning success from a custom driver unload handler.
+// The SDK closes these automatically for unload handlers installed during UefiMain.
 EFI_STATUS EFIAPI VsEdk2CloseRuntimeEvents(VOID);
 #endif
 
 #ifdef __cplusplus
+// Called before the SDK traps on an unrecoverable C++ runtime error.
+typedef VOID (EFIAPI *VSEDK2_FAILURE_HANDLER)(CONST CHAR8* Reason);
+VOID EFIAPI VsEdk2SetFailureHandler(VSEDK2_FAILURE_HANDLER Handler);
 }
+#ifdef VSEDK2_RESTORE_NULL
+#pragma pop_macro("NULL")
+#undef VSEDK2_RESTORE_NULL
+#endif
 #endif

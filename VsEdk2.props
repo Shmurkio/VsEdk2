@@ -30,12 +30,15 @@
 
   <ItemDefinitionGroup Condition="'$(Platform)' == 'x64' and '$(PlatformToolset)' == 'ClangCL'">
     <ClCompile>
-      <AdditionalOptions>/clang:-ffreestanding %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/clang:-ffreestanding /Zc:threadSafeInit- /utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;_ITERATOR_DEBUG_LEVEL=0;_USE_STD_VECTOR_ALGORITHMS=0;_MSVC_STL_USE_ABORT_AS_DOOM_FUNCTION;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PreprocessorDefinitions Condition="'$(VsEdk2ModuleType)' != 'UEFI_APPLICATION'">VSEDK2_$(VsEdk2ModuleType.ToUpperInvariant());%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <OmitDefaultLibName>true</OmitDefaultLibName>
       <BufferSecurityCheck>true</BufferSecurityCheck>
       <ExceptionHandling>false</ExceptionHandling>
-      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <AdditionalIncludeDirectories>
         $(VsEdk2Include);$(VsEdk2Include)\MdePkg;$(VsEdk2Include)\MdePkg\X64;
         $(VsEdk2Include)\MdeModulePkg;$(VsEdk2Include)\ShellPkg;
@@ -55,13 +58,12 @@
       <SubSystem Condition="'$(VsEdk2ModuleType)' == 'UEFI_APPLICATION'">EFI Application</SubSystem>
       <SubSystem Condition="'$(VsEdk2ModuleType)' != 'UEFI_APPLICATION'">EFI Boot Service Driver</SubSystem>
       <SubSystem Condition="'$(VsEdk2ModuleType)' == 'DXE_RUNTIME_DRIVER'">EFI Runtime</SubSystem>
-      <OptimizeReferences Condition="'$(VsEdk2ModuleType)' != 'UEFI_APPLICATION'">true</OptimizeReferences>
+      <OptimizeReferences>true</OptimizeReferences>
       <EntryPointSymbol>VsEdk2EntryPoint</EntryPointSymbol>
       <FixedBaseAddress>false</FixedBaseAddress>
     </Link>
   </ItemDefinitionGroup>
 
-  <!-- Resolve the module after project settings and template defaults have been applied. -->
   <Target Name="VsEdk2ConfigureLink" BeforeTargets="Link" Condition="'$(ConfigurationType)' == 'Application'">
     <PropertyGroup>
       <_VsEdk2Module Condition="'$(VsEdk2ModuleType)' == 'UEFI_APPLICATION'">Application</_VsEdk2Module>
@@ -74,7 +76,7 @@
     <Error Condition="!Exists('$(_VsEdk2ModuleLib)')" Text="Missing VsEdk2 module library '$(_VsEdk2ModuleLib)'." />
     <ItemGroup>
       <Link>
-        <AdditionalDependencies>$(_VsEdk2ModuleLib);%(Link.AdditionalDependencies)</AdditionalDependencies>
+        <AdditionalDependencies>$(_VsEdk2ModuleLib);$(VsEdk2LibDir)\VsEdk2.Cxx.lib;%(Link.AdditionalDependencies)</AdditionalDependencies>
       </Link>
       <Link Condition="'$(VsEdk2ModuleType)' == 'UEFI_APPLICATION' and ('%(Link.SubSystem)' == 'Console' or '%(Link.SubSystem)' == 'Windows')">
         <SubSystem>EFI Application</SubSystem>

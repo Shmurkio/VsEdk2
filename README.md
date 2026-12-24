@@ -55,6 +55,12 @@ EFI_STATUS EFIAPI MmMain(
 
 Driver builds automatically generate `.efi` and `.ffs` files. The file GUID and required protocols can be configured under **Project Properties → VsEdk2**.
 
+## C++ support
+
+VsEdk2 uses `/std:c++latest` with RTTI enabled and exceptions disabled. It supports `new`, `delete`, smart pointers, strings, vectors, views and `std::format`.
+
+DXE runtime drivers must release pool-backed objects before `ExitBootServices()`.
+
 ## Licenses
 
 See the [license files](Licenses/).
