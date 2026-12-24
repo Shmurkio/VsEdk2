@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Rule Name="VsEdk2" DisplayName="VsEdk2" PageTemplate="generic"
+      xmlns="http://schemas.microsoft.com/build/2009/properties">
+  <Rule.DataSource>
+    <DataSource Persistence="ProjectFile" Label="" HasConfigurationCondition="true" />
+  </Rule.DataSource>
+  <Rule.Categories>
+    <Category Name="Build" DisplayName="Build" />
+    <Category Name="Firmware" DisplayName="Driver firmware file" />
+  </Rule.Categories>
+  <EnumProperty Name="VsEdk2ModuleType" DisplayName="Module Type" Category="Build"
+                Description="Selects the image subsystem, entry point initialization and memory allocator.">
+    <EnumValue Name="UEFI_APPLICATION" DisplayName="UEFI Application" />
+    <EnumValue Name="DXE_DRIVER" DisplayName="DXE Driver" />
+    <EnumValue Name="DXE_RUNTIME_DRIVER" DisplayName="DXE Runtime Driver" />
+    <EnumValue Name="DXE_SMM_DRIVER" DisplayName="SMM Driver (traditional)" />
+    <EnumValue Name="MM_STANDALONE" DisplayName="Standalone MM Driver" />
+  </EnumProperty>
+  <StringProperty Name="VsEdk2FileGuid" DisplayName="File GUID" Category="Firmware"
+                  Description="Unique firmware file GUID. Defaults to the Visual Studio project GUID." />
+  <StringProperty Name="VsEdk2RequiredProtocols" DisplayName="Required Protocols" Category="Firmware"
+                  Description="Semicolon-separated protocol GUIDs required before dispatch. Only traditional SMM adds SMM Base2 automatically." />
+</Rule>

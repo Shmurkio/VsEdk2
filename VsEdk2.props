@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <VsEdk2Include>$(MSBuildThisFileDirectory)Include</VsEdk2Include>
+    <VsEdk2LibDir>$(MSBuildThisFileDirectory)Lib\X64</VsEdk2LibDir>
+    <VsEdk2Library>$(VsEdk2LibDir)\VsEdk2.lib</VsEdk2Library>
+    <VsEdk2ModuleType Condition="'$(VsEdk2ModuleType)' == ''">UEFI_APPLICATION</VsEdk2ModuleType>
+    <VsEdk2FileGuid Condition="'$(VsEdk2FileGuid)' == ''">$(ProjectGuid)</VsEdk2FileGuid>
+  </PropertyGroup>
+  <ItemGroup>
+    <PropertyPageSchema Include="$(MSBuildThisFileDirectory)VsEdk2.xml" />
+  </ItemGroup>
+  <Target Name="VsEdk2CheckToolset" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(Platform)' != 'x64' or '$(PlatformToolset)' != 'ClangCL'"
+           Text="VsEdk2 requires x64 and the LLVM (clang-cl) platform toolset. Set PlatformToolset to ClangCL in the project configuration." />
+    <Error Condition="'$(VsEdk2ModuleType)' != 'UEFI_APPLICATION' and '$(VsEdk2ModuleType)' != 'DXE_DRIVER'
+                  and '$(VsEdk2ModuleType)' != 'DXE_RUNTIME_DRIVER' and '$(VsEdk2ModuleType)' != 'DXE_SMM_DRIVER'
+                  and '$(VsEdk2ModuleType)' != 'MM_STANDALONE'"
+           Text="Unknown VsEdk2 module type '$(VsEdk2ModuleType)'. Choose UEFI_APPLICATION, DXE_DRIVER, DXE_RUNTIME_DRIVER, DXE_SMM_DRIVER or MM_STANDALONE." />
+  </Target>
+
+  <PropertyGroup Condition="'$(Platform)' == 'x64' and '$(PlatformToolset)' == 'ClangCL'">
+    <CLToolExe>clang-cl.exe</CLToolExe>
+    <LinkToolExe>lld-link.exe</LinkToolExe>
+    <TargetExt>.efi</TargetExt>
+    <GenerateManifest>false</GenerateManifest>
+    <LinkIncremental>false</LinkIncremental>
+    <CoreLibraryDependencies />
+  </PropertyGroup>
+
+  <ItemDefinitionGroup Condition="'$(Platform)' == 'x64' and '$(PlatformToolset)' == 'ClangCL'">
+    <ClCompile>
+      <AdditionalOptions>/clang:-ffreestanding %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions Condition="'$(VsEdk2ModuleType)' != 'UEFI_APPLICATION'">VSEDK2_$(VsEdk2ModuleType.ToUpperInvariant());%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <OmitDefaultLibName>true</OmitDefaultLibName>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <AdditionalIncludeDirectories>
+        $(VsEdk2Include);$(VsEdk2Include)\MdePkg;$(VsEdk2Include)\MdePkg\X64;
+        $(VsEdk2Include)\MdeModulePkg;$(VsEdk2Include)\ShellPkg;
+        $(VsEdk2Include)\ArmPkg;$(VsEdk2Include)\ArmPlatformPkg;$(VsEdk2Include)\ArmVirtPkg;
+        $(VsEdk2Include)\CryptoPkg;$(VsEdk2Include)\DynamicTablesPkg;$(VsEdk2Include)\EmbeddedPkg;
+        $(VsEdk2Include)\EmulatorPkg;$(VsEdk2Include)\FmpDevicePkg;$(VsEdk2Include)\IntelFsp2Pkg;
+        $(VsEdk2Include)\IntelFsp2WrapperPkg;$(VsEdk2Include)\ManageabilityPkg;$(VsEdk2Include)\NetworkPkg;
+        $(VsEdk2Include)\OvmfPkg;$(VsEdk2Include)\PcAtChipsetPkg;$(VsEdk2Include)\PrmPkg;
+        $(VsEdk2Include)\RedfishPkg;$(VsEdk2Include)\SecurityPkg;$(VsEdk2Include)\SourceLevelDebugPkg;
+        $(VsEdk2Include)\StandaloneMmPkg;$(VsEdk2Include)\TcgTpmPkg;$(VsEdk2Include)\UefiCpuPkg;
+        $(VsEdk2Include)\UefiPayloadPkg;$(VsEdk2Include)\UnitTestFrameworkPkg;%(AdditionalIncludeDirectories)
+      </AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>$(VsEdk2Library);%(AdditionalDependencies)</AdditionalDependencies>
+      <IgnoreAllDefaultLibraries>true</IgnoreAllDefaultLibraries>
+      <SubSystem Condition="'$(VsEdk2ModuleType)' == 'UEFI_APPLICATION'">EFI Application</SubSystem>
+      <SubSystem Condition="'$(VsEdk2ModuleType)' != 'UEFI_APPLICATION'">EFI Boot Service Driver</SubSystem>
+      <SubSystem Condition="'$(VsEdk2ModuleType)' == 'DXE_RUNTIME_DRIVER'">EFI Runtime</SubSystem>
+      <OptimizeReferences Condition="'$(VsEdk2ModuleType)' != 'UEFI_APPLICATION'">true</OptimizeReferences>
+      <EntryPointSymbol>VsEdk2EntryPoint</EntryPointSymbol>
+      <FixedBaseAddress>false</FixedBaseAddress>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <!-- Resolve the module after project settings and template defaults have been applied. -->
+  <Target Name="VsEdk2ConfigureLink" BeforeTargets="Link" Condition="'$(ConfigurationType)' == 'Application'">
+    <PropertyGroup>
+      <_VsEdk2Module Condition="'$(VsEdk2ModuleType)' == 'UEFI_APPLICATION'">Application</_VsEdk2Module>
+      <_VsEdk2Module Condition="'$(VsEdk2ModuleType)' == 'DXE_DRIVER'">Dxe</_VsEdk2Module>
+      <_VsEdk2Module Condition="'$(VsEdk2ModuleType)' == 'DXE_RUNTIME_DRIVER'">Runtime</_VsEdk2Module>
+      <_VsEdk2Module Condition="'$(VsEdk2ModuleType)' == 'DXE_SMM_DRIVER'">Smm</_VsEdk2Module>
+      <_VsEdk2Module Condition="'$(VsEdk2ModuleType)' == 'MM_STANDALONE'">StandaloneMm</_VsEdk2Module>
+      <_VsEdk2ModuleLib>$(VsEdk2LibDir)\VsEdk2.$(_VsEdk2Module).lib</_VsEdk2ModuleLib>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_VsEdk2ModuleLib)')" Text="Missing VsEdk2 module library '$(_VsEdk2ModuleLib)'." />
+    <ItemGroup>
+      <Link>
+        <AdditionalDependencies>$(_VsEdk2ModuleLib);%(Link.AdditionalDependencies)</AdditionalDependencies>
+      </Link>
+      <Link Condition="'$(VsEdk2ModuleType)' == 'UEFI_APPLICATION' and ('%(Link.SubSystem)' == 'Console' or '%(Link.SubSystem)' == 'Windows')">
+        <SubSystem>EFI Application</SubSystem>
+      </Link>
+      <Link Condition="'$(VsEdk2ModuleType)' != 'UEFI_APPLICATION'">
+        <SubSystem Condition="'$(VsEdk2ModuleType)' != 'DXE_RUNTIME_DRIVER'">EFI Boot Service Driver</SubSystem>
+        <SubSystem Condition="'$(VsEdk2ModuleType)' == 'DXE_RUNTIME_DRIVER'">EFI Runtime</SubSystem>
+        <EntryPointSymbol>VsEdk2EntryPoint</EntryPointSymbol>
+      </Link>
+    </ItemGroup>
+  </Target>
+
+  <Import Project="$(MSBuildThisFileDirectory)VsEdk2.Ffs.targets" />
+</Project>

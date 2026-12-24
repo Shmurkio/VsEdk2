@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <UsingTask TaskName="VsEdk2WriteFfs" AssemblyFile="$(MSBuildThisFileDirectory)Tools\VsEdk2.Build.dll" />
+
+  <Target Name="VsEdk2PackageDriver" AfterTargets="Link"
+          Condition="'$(ConfigurationType)' == 'Application' and '$(VsEdk2ModuleType)' != 'UEFI_APPLICATION' and '$(DesignTimeBuild)' != 'true'">
+    <Warning Condition="'$(VsEdk2FileGuid)' == ''"
+             Text="Only the .efi image was built. Set VsEdk2FileGuid or ProjectGuid to package the driver as a firmware file." />
+    <VsEdk2WriteFfs Condition="'$(VsEdk2FileGuid)' != ''"
+                    Image="$(TargetPath)" OutputFile="$(TargetDir)$(TargetName).ffs"
+                    ModuleType="$(VsEdk2ModuleType)" FileGuid="$(VsEdk2FileGuid)"
+                    RequiredProtocols="$(VsEdk2RequiredProtocols)" />
+    <ItemGroup Condition="'$(VsEdk2FileGuid)' != ''">
+      <FileWrites Include="$(TargetDir)$(TargetName).ffs" />
+    </ItemGroup>
+  </Target>
+</Project>
