@@ -1,0 +1,5 @@
+The time-zone tables in VsEdk2.Cxx.lib are derived from public-domain
+IANA Time Zone Database 2026f zone, link, and leap-second data.
+
+https://www.iana.org/time-zones
+https://data.iana.org/time-zones/tzdb/LICENSE

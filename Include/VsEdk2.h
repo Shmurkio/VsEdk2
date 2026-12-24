@@ -1,6 +1,7 @@
 #pragma once
 
 #ifdef __cplusplus
+// Base.h defines NULL unconditionally. Preserve the STL definition if included first.
 #ifdef NULL
 #pragma push_macro("NULL")
 #undef NULL
@@ -58,6 +59,22 @@ EFI_STATUS EFIAPI VsEdk2CloseRuntimeEvents(VOID);
 #endif
 
 #ifdef __cplusplus
+// Optional platform overrides for std::chrono. Set a known, constant and
+// synchronized TSC rate before the first steady_clock read.
+EFI_STATUS EFIAPI VsEdk2SetTscFrequency(UINT64 FrequencyHz);
+
+// Supply an EFI_TIME source for system_clock in SMM or standalone MM.
+// NULL selects the firmware default. Runtime callbacks must be rebound
+// after virtual address conversion. An unspecified time zone assumes UTC.
+typedef EFI_STATUS (EFIAPI *VSEDK2_TIME_SOURCE)(EFI_TIME* Time);
+VOID EFIAPI VsEdk2SetTimeSource(VSEDK2_TIME_SOURCE Source);
+
+// Select an IANA zone for std::chrono::current_zone(). Defaults to Etc/UTC.
+EFI_STATUS EFIAPI VsEdk2SetTimeZone(CONST CHAR8* Name);
+// After all zone users are quiescent, discard the STL cache.
+// Runtime drivers must do this before ExitBootServices if they used the database.
+VOID EFIAPI VsEdk2ReleaseTimeZones(VOID);
+
 // Called before the SDK traps on an unrecoverable C++ runtime error.
 typedef VOID (EFIAPI *VSEDK2_FAILURE_HANDLER)(CONST CHAR8* Reason);
 VOID EFIAPI VsEdk2SetFailureHandler(VSEDK2_FAILURE_HANDLER Handler);

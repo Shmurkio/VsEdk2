@@ -57,9 +57,15 @@ Driver builds automatically generate `.efi` and `.ffs` files. The file GUID and 
 
 ## C++ support
 
-VsEdk2 uses `/std:c++latest` with RTTI enabled and exceptions disabled. It supports `new`, `delete`, smart pointers, strings, vectors, views and `std::format`.
+VsEdk2 uses `/std:c++latest` with RTTI enabled and exceptions disabled. It supports `new`, `delete`, smart pointers, strings, vectors, views, `std::format` and `std::chrono`.
 
-DXE runtime drivers must release pool-backed objects before `ExitBootServices()`.
+### Clocks and time zones
+
+- `steady_clock` detects the invariant TSC rate at startup. If detection is unavailable, supply the platform's constant rate in Hz with `VsEdk2SetTscFrequency` before first use.
+- `system_clock` uses firmware time and assumes UTC when the offset is unspecified. SMM and standalone MM require a `VsEdk2SetTimeSource` callback.
+- `current_zone()` defaults to UTC. Use `VsEdk2SetTimeZone("Europe/Amsterdam")` to select a zone.
+
+Unavailable clocks and operations that would throw invoke the SDK failure handler and trap. DXE runtime drivers must release pool-backed objects before `ExitBootServices()`, including the time-zone cache with `VsEdk2ReleaseTimeZones()` if used.
 
 ## Licenses
 
