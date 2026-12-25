@@ -31,6 +31,7 @@
   <ItemDefinitionGroup Condition="'$(Platform)' == 'x64' and '$(PlatformToolset)' == 'ClangCL'">
     <ClCompile>
       <AdditionalOptions>/clang:-ffreestanding /Zc:threadSafeInit- /utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <ForcedIncludeFiles Condition="'$(DesignTimeBuild)' == 'true'">$(MSBuildThisFileDirectory)VsEdk2.IntelliSense.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;_ITERATOR_DEBUG_LEVEL=0;_USE_STD_VECTOR_ALGORITHMS=0;_MSVC_STL_USE_ABORT_AS_DOOM_FUNCTION;%(PreprocessorDefinitions)</PreprocessorDefinitions>
