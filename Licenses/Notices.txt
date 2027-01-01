@@ -1,6 +1,10 @@
 EDK II (556dcfb466e9f05affeaff881d738807f8156d3c)
 https://github.com/tianocore/edk2
 
+Tools/X64 includes EDK II BaseTools from the revision above. The native
+tools use the EDK II license in EDK-II-License.txt. See LZMA-SDK.txt for
+the embedded LZMA SDK and Brotli.txt for the Brotli compression library.
+
 Include contains the public EDK II package headers. VsEdk2.lib contains selected
 x64 library instances from MdePkg, MdeModulePkg, NetworkPkg and ShellPkg.
 BaseLib uses upstream x64 NASM assembly. Guids.c contains the common and X64

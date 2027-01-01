@@ -6,6 +6,9 @@
     <VsEdk2Library>$(VsEdk2LibDir)\VsEdk2.lib</VsEdk2Library>
     <VsEdk2ModuleType Condition="'$(VsEdk2ModuleType)' == ''">UEFI_APPLICATION</VsEdk2ModuleType>
     <VsEdk2RuntimeHeapPages Condition="'$(VsEdk2RuntimeHeapPages)' == ''">0</VsEdk2RuntimeHeapPages>
+    <VsEdk2GenerateFfs Condition="'$(VsEdk2GenerateFfs)' == ''">Auto</VsEdk2GenerateFfs>
+    <VsEdk2ImageFormat Condition="'$(VsEdk2ImageFormat)' == ''">PE32</VsEdk2ImageFormat>
+    <VsEdk2Compression Condition="'$(VsEdk2Compression)' == ''">None</VsEdk2Compression>
     <VsEdk2FileGuid Condition="'$(VsEdk2FileGuid)' == ''">$(ProjectGuid)</VsEdk2FileGuid>
   </PropertyGroup>
   <ItemGroup>
@@ -108,6 +111,8 @@
     <ItemGroup>
       <Link>
         <AdditionalDependencies>$(_VsEdk2ModuleLib);$(VsEdk2LibDir)\VsEdk2.Cxx.lib;$(VsEdk2Library);%(Link.AdditionalDependencies)</AdditionalDependencies>
+        <!-- GenFw requires equal PE file and section alignment when producing TE. -->
+        <AdditionalOptions Condition="'$(VsEdk2ImageFormat)' == 'TE' and '$(VsEdk2GenerateFfs)' != 'false' and ('$(VsEdk2GenerateFfs)' == 'true' or '$(VsEdk2ModuleType)' != 'UEFI_APPLICATION')">%(Link.AdditionalOptions) /filealign:4096</AdditionalOptions>
       </Link>
       <Link Condition="'$(VsEdk2ModuleType)' == 'UEFI_APPLICATION' and ('%(Link.SubSystem)' == 'Console' or '%(Link.SubSystem)' == 'Windows')">
         <SubSystem>EFI Application</SubSystem>

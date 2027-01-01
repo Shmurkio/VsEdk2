@@ -6,7 +6,9 @@
   </Rule.DataSource>
   <Rule.Categories>
     <Category Name="Build" DisplayName="Build" />
-    <Category Name="Firmware" DisplayName="Driver firmware file" />
+    <Category Name="Firmware" DisplayName="Firmware file" />
+    <Category Name="Sections" DisplayName="Firmware sections" />
+    <Category Name="Dispatch" DisplayName="Driver dispatch" />
   </Rule.Categories>
   <EnumProperty Name="VsEdk2ModuleType" DisplayName="Module Type" Category="Build"
                 Description="Selects the image subsystem, entry point initialization and memory allocator.">
@@ -18,8 +20,61 @@
   </EnumProperty>
   <StringProperty Name="VsEdk2RuntimeHeapPages" DisplayName="Runtime C++ heap (pages)" Category="Build"
                   Description="DXE runtime drivers only. Reserve this many 4 KiB runtime pages before C++ initialization. Zero uses the boot pool until ExitBootServices." />
+  <EnumProperty Name="VsEdk2GenerateFfs" DisplayName="Generate FFS" Category="Firmware"
+                Description="Auto packages drivers. Choose Yes to also package a UEFI application. The original EFI image is retained.">
+    <EnumValue Name="Auto" DisplayName="Automatic (drivers only)" />
+    <EnumValue Name="true" DisplayName="Yes" />
+    <EnumValue Name="false" DisplayName="No" />
+  </EnumProperty>
   <StringProperty Name="VsEdk2FileGuid" DisplayName="File GUID" Category="Firmware"
                   Description="Unique firmware file GUID. Defaults to the Visual Studio project GUID." />
-  <StringProperty Name="VsEdk2RequiredProtocols" DisplayName="Required Protocols" Category="Firmware"
-                  Description="Semicolon-separated protocol GUIDs required before dispatch. Only traditional SMM adds SMM Base2 automatically." />
+  <EnumProperty Name="VsEdk2FfsAlignment" DisplayName="File data alignment" Category="Firmware"
+                Description="Alignment of file data in a firmware volume. Defaults to 8 bytes.">
+    <EnumValue Name="8" DisplayName="8 bytes" />
+    <EnumValue Name="16" DisplayName="16 bytes" />
+    <EnumValue Name="128" DisplayName="128 bytes" />
+    <EnumValue Name="512" DisplayName="512 bytes" />
+    <EnumValue Name="1K" DisplayName="1 KiB" />
+    <EnumValue Name="4K" DisplayName="4 KiB" />
+    <EnumValue Name="32K" DisplayName="32 KiB" />
+    <EnumValue Name="64K" DisplayName="64 KiB" />
+    <EnumValue Name="128K" DisplayName="128 KiB" />
+    <EnumValue Name="256K" DisplayName="256 KiB" />
+    <EnumValue Name="512K" DisplayName="512 KiB" />
+    <EnumValue Name="1M" DisplayName="1 MiB" />
+    <EnumValue Name="2M" DisplayName="2 MiB" />
+    <EnumValue Name="4M" DisplayName="4 MiB" />
+    <EnumValue Name="8M" DisplayName="8 MiB" />
+    <EnumValue Name="16M" DisplayName="16 MiB" />
+  </EnumProperty>
+  <BoolProperty Name="VsEdk2FfsChecksum" DisplayName="Data checksum" Category="Firmware"
+                Description="Calculate a checksum over file data in addition to the header checksum." />
+  <BoolProperty Name="VsEdk2FfsFixed" DisplayName="Fixed placement" Category="Firmware"
+                Description="Mark this file as fixed in the firmware volume." />
+  <EnumProperty Name="VsEdk2ImageFormat" DisplayName="Executable section" Category="Sections"
+                Description="PE32 preserves the linked EFI image. TE uses GenFw and requires compatible firmware.">
+    <EnumValue Name="PE32" DisplayName="PE32" />
+    <EnumValue Name="TE" DisplayName="Terse executable (TE)" />
+  </EnumProperty>
+  <EnumProperty Name="VsEdk2Compression" DisplayName="Executable compression" Category="Sections"
+                Description="GUID-defined formats require a matching extraction protocol on the target platform.">
+    <EnumValue Name="None" DisplayName="None" />
+    <EnumValue Name="PI_STD" DisplayName="PI standard" />
+    <EnumValue Name="Tiano" DisplayName="Tiano (GUID-defined)" />
+    <EnumValue Name="LZMA" DisplayName="LZMA (GUID-defined)" />
+    <EnumValue Name="LZMAF86" DisplayName="LZMA x86 filter (GUID-defined)" />
+    <EnumValue Name="Brotli" DisplayName="Brotli (GUID-defined)" />
+  </EnumProperty>
+  <StringProperty Name="VsEdk2UiName" DisplayName="UI name" Category="Sections"
+                  Description="Optional display name in the firmware file." />
+  <StringProperty Name="VsEdk2Version" DisplayName="Version" Category="Sections"
+                  Description="Optional version string in the firmware file." />
+  <StringProperty Name="VsEdk2BuildNumber" DisplayName="Build number" Category="Sections"
+                  Description="Decimal 0 through 65535. Requires a version string." />
+  <StringListProperty Name="VsEdk2RawSections" DisplayName="RAW files" Category="Sections"
+                      Description="Optional files to include as separate RAW sections, in order. Relative paths start at the project directory." />
+  <StringProperty Name="VsEdk2RequiredProtocols" DisplayName="Required protocols" Category="Dispatch"
+                  Description="Semicolon-separated protocol GUIDs combined with AND. Traditional SMM also requires SMM Base2." />
+  <StringProperty Name="VsEdk2Depex" DisplayName="Dependency expression" Category="Dispatch"
+                  Description="Alternative to Required protocols. Use GUIDs, TRUE, FALSE, NOT, AND, OR and parentheses. DXE also supports SOR, BEFORE and AFTER." />
 </Rule>

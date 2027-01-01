@@ -1,17 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <UsingTask TaskName="VsEdk2WriteFfs" AssemblyFile="$(MSBuildThisFileDirectory)Tools\VsEdk2.Build.dll" />
+  <PropertyGroup>
+    <_VsEdk2Tools>$(MSBuildThisFileDirectory)Tools\X64\</_VsEdk2Tools>
+    <!-- Let MSBuild evaluate the packaging inputs, including property-only changes. -->
+    <DisableFastUpToDateCheck Condition="'$(VsEdk2GenerateFfs)' == 'true' or '$(VsEdk2ModuleType)' != 'UEFI_APPLICATION'">true</DisableFastUpToDateCheck>
+  </PropertyGroup>
 
-  <Target Name="VsEdk2PackageDriver" AfterTargets="Link"
-          Condition="'$(ConfigurationType)' == 'Application' and '$(VsEdk2ModuleType)' != 'UEFI_APPLICATION' and '$(DesignTimeBuild)' != 'true'">
-    <Warning Condition="'$(VsEdk2FileGuid)' == ''"
-             Text="Only the .efi image was built. Set VsEdk2FileGuid or ProjectGuid to package the driver as a firmware file." />
-    <VsEdk2WriteFfs Condition="'$(VsEdk2FileGuid)' != ''"
-                    Image="$(TargetPath)" OutputFile="$(TargetDir)$(TargetName).ffs"
-                    ModuleType="$(VsEdk2ModuleType)" FileGuid="$(VsEdk2FileGuid)"
-                    RequiredProtocols="$(VsEdk2RequiredProtocols)" />
-    <ItemGroup Condition="'$(VsEdk2FileGuid)' != ''">
-      <FileWrites Include="$(TargetDir)$(TargetName).ffs" />
+  <Target Name="VsEdk2PrepareFfs">
+    <Error Condition="'$(VsEdk2GenerateFfs)' != 'true' and '$(VsEdk2GenerateFfs)' != 'false' and '$(VsEdk2GenerateFfs)' != 'Auto'"
+           Text="VsEdk2GenerateFfs must be Auto, true or false." />
+    <PropertyGroup>
+      <_VsEdk2Package>$(VsEdk2GenerateFfs)</_VsEdk2Package>
+      <_VsEdk2Package Condition="'$(_VsEdk2Package)' == 'Auto' and '$(VsEdk2ModuleType)' != 'UEFI_APPLICATION'">true</_VsEdk2Package>
+      <_VsEdk2Output>$(TargetDir)$(TargetName).ffs</_VsEdk2Output>
+      <_VsEdk2Settings>$(IntDir)$(MSBuildProjectName).vsedk2.ini</_VsEdk2Settings>
+    </PropertyGroup>
+    <Warning Condition="'$(_VsEdk2Package)' == 'true' and '$(VsEdk2FileGuid)' == '' and '$(VsEdk2GenerateFfs)' == 'Auto'"
+             Text="Only the .efi image was built. Set VsEdk2FileGuid or ProjectGuid to package the driver." />
+    <Error Condition="'$(VsEdk2GenerateFfs)' == 'true' and '$(VsEdk2FileGuid)' == ''"
+           Text="FFS packaging requires VsEdk2FileGuid or ProjectGuid." />
+    <PropertyGroup Condition="'$(VsEdk2FileGuid)' == ''">
+      <_VsEdk2Package>false</_VsEdk2Package>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_VsEdk2Package)' == 'true'">
+      <_VsEdk2Tool Include="$(_VsEdk2Tools)VsEdk2Pack.exe;$(_VsEdk2Tools)GenSec.exe;$(_VsEdk2Tools)GenFfs.exe" />
+      <_VsEdk2Tool Include="$(_VsEdk2Tools)GenFw.exe" Condition="'$(VsEdk2ImageFormat)' == 'TE'" />
+      <_VsEdk2Tool Include="$(_VsEdk2Tools)TianoCompress.exe" Condition="'$(VsEdk2Compression)' == 'Tiano'" />
+      <_VsEdk2Tool Include="$(_VsEdk2Tools)LzmaCompress.exe" Condition="'$(VsEdk2Compression)' == 'LZMA' or '$(VsEdk2Compression)' == 'LZMAF86'" />
+      <_VsEdk2Tool Include="$(_VsEdk2Tools)BrotliCompress.exe" Condition="'$(VsEdk2Compression)' == 'Brotli'" />
+      <FileWrites Include="$(_VsEdk2Settings);$(_VsEdk2Output)" />
     </ItemGroup>
+    <Error Condition="'$(_VsEdk2Package)' == 'true' and !Exists('%(_VsEdk2Tool.Identity)')"
+           Text="Missing native firmware packaging tool %(_VsEdk2Tool.Identity)" />
+    <!-- Never substitute user metadata into the command interpreter. -->
+    <WriteLinesToFile Condition="'$(_VsEdk2Package)' == 'true'" File="$(_VsEdk2Settings)"
+                      Encoding="UTF-8" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="Image=$([MSBuild]::Escape($(TargetPath)));
+                             ModuleType=$(VsEdk2ModuleType);
+                             FileGuid=$(VsEdk2FileGuid);
+                             RequiredProtocols=$([MSBuild]::Escape($(VsEdk2RequiredProtocols)));
+                             Depex=$([MSBuild]::Escape($(VsEdk2Depex)));
+                             UiName=$([MSBuild]::Escape($(VsEdk2UiName)));
+                             Version=$([MSBuild]::Escape($(VsEdk2Version)));
+                             BuildNumber=$(VsEdk2BuildNumber);
+                             Compression=$(VsEdk2Compression);
+                             ImageFormat=$(VsEdk2ImageFormat);
+                             FfsAlignment=$(VsEdk2FfsAlignment);
+                             FfsChecksum=$(VsEdk2FfsChecksum);
+                             FfsFixed=$(VsEdk2FfsFixed);
+                             RawSections=$([MSBuild]::Escape($(VsEdk2RawSections)))" />
+  </Target>
+
+  <Target Name="VsEdk2PackageModule" AfterTargets="Link" DependsOnTargets="VsEdk2PrepareFfs"
+          Condition="'$(ConfigurationType)' == 'Application' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="$(TargetPath);$(_VsEdk2Settings);@(_VsEdk2Tool);$(VsEdk2RawSections)"
+          Outputs="$(_VsEdk2Output)">
+    <Exec Condition="'$(_VsEdk2Package)' == 'true'" WorkingDirectory="$(MSBuildProjectDirectory)"
+          EnvironmentVariables="VSEDK2_PACK=$(_VsEdk2Tools)VsEdk2Pack.exe;VSEDK2_SETTINGS=$(_VsEdk2Settings)"
+          Command="&quot;%VSEDK2_PACK%&quot; &quot;%VSEDK2_SETTINGS%&quot;" />
+  </Target>
+
+  <Target Name="VsEdk2CleanFfs" BeforeTargets="Clean"
+          Condition="'$(ConfigurationType)' == 'Application' and Exists('$(IntDir)$(MSBuildProjectName).vsedk2.ini')">
+    <Delete Files="$(TargetDir)$(TargetName).ffs;$(IntDir)$(MSBuildProjectName).vsedk2.ini" />
   </Target>
 </Project>
