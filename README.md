@@ -1,72 +1,28 @@
 # VsEdk2
 
-VsEdk2 is a simple x64 UEFI SDK for Visual Studio 2026 using LLVM's `clang-cl` compiler and `lld-link` linker. It includes EDK II headers and prebuilt libraries with UEFI-compatible stack cookie checks and stack probing.
-
-## Set up Visual Studio 2026
-
-1. Clone the VsEdk2 repository into your project.
-2. Select `VsEdk2.props` through **Property Manager → Add Existing Property Sheet**.
-3. Set **Configuration Type** to **Application (.exe)** and **Platform Toolset** to **LLVM (clang-cl)**.
-4. Choose your module type under **Project Properties → VsEdk2 → Module Type**.
-
-## Supported modules
-
-| Module Type | Entry Point |
-|---|---|
-| UEFI Application (default) | `UefiMain` |
-| DXE Driver | `UefiMain` |
-| DXE Runtime Driver | `UefiMain` |
-| SMM Driver | `UefiMain` |
-| Standalone MM Driver | `MmMain` |
+Build x64 UEFI applications and drivers in Visual Studio 2026 with EDK II and C++. The SDK uses `/std:c++latest` with RTTI enabled and exceptions disabled.
 
 ## Build a UEFI application
 
-```cpp
-#include <VsEdk2.h>
-
-EFI_STATUS EFIAPI UefiMain(
-   EFI_HANDLE ImageHandle,
-   EFI_SYSTEM_TABLE* SystemTable
-)
-{
-   Print(L"Hello from VsEdk2!\r\n");
-
-   return EFI_SUCCESS;
-}
-```
-
-## Build a driver
-
-DXE and SMM drivers use the same entry point as UEFI applications.
-
-Standalone MM drivers use the following entry point.
+1. Clone or extract VsEdk2 into your project directory.
+2. In an empty x64 C++ project, set **Configuration Type** to **Application (.exe)** and **Platform Toolset** to **LLVM (clang-cl)**.
+3. In **Property Manager**, add `VsEdk2.props` as an existing property sheet for Debug and Release.
+4. Save this as `Main.cpp` and build to produce an `.efi` image.
 
 ```cpp
 #include <VsEdk2.h>
 
-EFI_STATUS EFIAPI MmMain(
-   EFI_HANDLE ImageHandle,
-   EFI_MM_SYSTEM_TABLE* MmSystemTable
-)
+EFI_STATUS EFIAPI UefiMain(EFI_HANDLE, EFI_SYSTEM_TABLE*)
 {
-   return EFI_SUCCESS;
+    Print(L"Hello from VsEdk2!\r\n");
+    return EFI_SUCCESS;
 }
 ```
 
-Driver builds automatically generate `.efi` and `.ffs` files. The file GUID and required protocols can be configured under **Project Properties → VsEdk2**.
+## Drivers and FFS packaging
 
-## C++ support
+Under **Project Properties → VsEdk2**, select **Module Type**. DXE, DXE runtime and SMM drivers use `UefiMain`. Standalone MM drivers use `MmMain`.
 
-VsEdk2 uses `/std:c++latest` with RTTI enabled and exceptions disabled. It supports `new`, `delete`, smart pointers, strings, vectors, views, `std::format` and `std::chrono`.
+Drivers also produce an `.ffs` file by default when a file GUID is available. To package an application, set **Generate FFS** to **Yes**. Each file needs a unique GUID, which defaults to the project GUID.
 
-### Clocks and time zones
-
-- `steady_clock` detects the invariant TSC rate at startup. If detection is unavailable, supply the platform's constant rate in Hz with `VsEdk2SetTscFrequency` before first use.
-- `system_clock` uses firmware time and assumes UTC when the offset is unspecified. SMM and standalone MM require a `VsEdk2SetTimeSource` callback.
-- `current_zone()` defaults to UTC. Use `VsEdk2SetTimeZone("Europe/Amsterdam")` to select a zone.
-
-Unavailable clocks and operations that would throw invoke the SDK failure handler and trap. DXE runtime drivers must release pool-backed objects before `ExitBootServices()`, including the time-zone cache with `VsEdk2ReleaseTimeZones()` if used.
-
-## Licenses
-
-See the [license files](Licenses/).
+[Licenses](Licenses/)
