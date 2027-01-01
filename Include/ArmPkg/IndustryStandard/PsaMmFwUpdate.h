@@ -486,4 +486,5 @@ typedef struct {
     ((UINT8 *) ImageDirectory + sizeof (PSA_MM_FWU_IMAGE_DIRECTORY) +         \
      ((Idx) * (sizeof (PSA_MM_FWU_IMG_INFO_ENTRY)))))
 
-extern EFI_GUID  gEfiMmFwuCommunicationGuid;
+extern EFI_GUID  gPsaFwuUpdateAgentGuid;
+#define gEfiMmFwuCommunicationGuid  gPsaFwuUpdateAgentGuid

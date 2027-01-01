@@ -5,12 +5,17 @@
     <VsEdk2LibDir>$(MSBuildThisFileDirectory)Lib\X64</VsEdk2LibDir>
     <VsEdk2Library>$(VsEdk2LibDir)\VsEdk2.lib</VsEdk2Library>
     <VsEdk2ModuleType Condition="'$(VsEdk2ModuleType)' == ''">UEFI_APPLICATION</VsEdk2ModuleType>
+    <VsEdk2RuntimeHeapPages Condition="'$(VsEdk2RuntimeHeapPages)' == ''">0</VsEdk2RuntimeHeapPages>
     <VsEdk2FileGuid Condition="'$(VsEdk2FileGuid)' == ''">$(ProjectGuid)</VsEdk2FileGuid>
   </PropertyGroup>
   <ItemGroup>
     <PropertyPageSchema Include="$(MSBuildThisFileDirectory)VsEdk2.xml" />
   </ItemGroup>
   <Target Name="VsEdk2CheckToolset" BeforeTargets="PrepareForBuild">
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(VsEdk2RuntimeHeapPages)', '\A(0|[1-9][0-9]{0,8})\z'))"
+           Text="VsEdk2RuntimeHeapPages must be a decimal page count from 0 to 999999999." />
+    <Error Condition="'$(VsEdk2RuntimeHeapPages)' != '0' and '$(VsEdk2ModuleType)' != 'DXE_RUNTIME_DRIVER'"
+           Text="The runtime C++ heap is only available to DXE_RUNTIME_DRIVER images." />
     <Error Condition="'$(Platform)' != 'x64' or '$(PlatformToolset)' != 'ClangCL'"
            Text="VsEdk2 requires x64 and the LLVM (clang-cl) platform toolset. Set PlatformToolset to ClangCL in the project configuration." />
     <Error Condition="'$(VsEdk2ModuleType)' != 'UEFI_APPLICATION' and '$(VsEdk2ModuleType)' != 'DXE_DRIVER'
@@ -35,11 +40,13 @@
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;_ITERATOR_DEBUG_LEVEL=0;_USE_STD_VECTOR_ALGORITHMS=0;_MSVC_STL_USE_ABORT_AS_DOOM_FUNCTION;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Configuration)' == 'Release'">MDEPKG_NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PreprocessorDefinitions Condition="'$(VsEdk2ModuleType)' != 'UEFI_APPLICATION'">VSEDK2_$(VsEdk2ModuleType.ToUpperInvariant());%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <OmitDefaultLibName>true</OmitDefaultLibName>
       <BufferSecurityCheck>true</BufferSecurityCheck>
       <ExceptionHandling>false</ExceptionHandling>
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <DebugInformationFormat Condition="'$(Configuration)' == 'Debug'">OldStyle</DebugInformationFormat>
       <AdditionalIncludeDirectories>
         $(VsEdk2Include);$(VsEdk2Include)\MdePkg;$(VsEdk2Include)\MdePkg\X64;
         $(VsEdk2Include)\MdeModulePkg;$(VsEdk2Include)\ShellPkg;
@@ -54,8 +61,8 @@
       </AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>$(VsEdk2Library);%(AdditionalDependencies)</AdditionalDependencies>
       <IgnoreAllDefaultLibraries>true</IgnoreAllDefaultLibraries>
+      <GenerateDebugInformation Condition="'$(Configuration)' == 'Debug'">DebugFull</GenerateDebugInformation>
       <SubSystem Condition="'$(VsEdk2ModuleType)' == 'UEFI_APPLICATION'">EFI Application</SubSystem>
       <SubSystem Condition="'$(VsEdk2ModuleType)' != 'UEFI_APPLICATION'">EFI Boot Service Driver</SubSystem>
       <SubSystem Condition="'$(VsEdk2ModuleType)' == 'DXE_RUNTIME_DRIVER'">EFI Runtime</SubSystem>
@@ -65,6 +72,29 @@
     </Link>
   </ItemDefinitionGroup>
 
+  <!-- DxeServicesLib resolves the caller's own firmware file by its file GUID. -->
+  <Target Name="VsEdk2GenerateCallerId" BeforeTargets="ClCompile"
+          Condition="'$(ConfigurationType)' == 'Application' and '$(VsEdk2FileGuid)' != '' and '$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_VsEdk2Caller>$(IntDir)VsEdk2CallerId.c</_VsEdk2Caller>
+      <_VsEdk2Guid>$([System.Guid]::Parse('$(VsEdk2FileGuid)').ToString('X'))</_VsEdk2Guid>
+      <_VsEdk2Heap Condition="'$(VsEdk2ModuleType)' == 'DXE_RUNTIME_DRIVER'">CONST UINTN VsEdk2RuntimeHeapPages = $(VsEdk2RuntimeHeapPages)%3B</_VsEdk2Heap>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_VsEdk2Caller)" Encoding="UTF-8" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="#include &lt;Uefi.h&gt;;__declspec(selectany) EFI_GUID gEfiCallerIdGuid = $(_VsEdk2Guid)%3B;$(_VsEdk2Heap)" />
+    <ItemGroup>
+      <ClCompile Include="$(_VsEdk2Caller)">
+        <!-- This generated C file is added after MSBuild clears unused PCH settings. -->
+        <PrecompiledHeader>NotUsing</PrecompiledHeader>
+        <PrecompiledHeaderFile />
+        <PrecompiledHeaderOutputFile />
+        <CompileAs>CompileAsC</CompileAs>
+      </ClCompile>
+      <FileWrites Include="$(_VsEdk2Caller)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Resolve the module after project settings and template defaults have been applied. -->
   <Target Name="VsEdk2ConfigureLink" BeforeTargets="Link" Condition="'$(ConfigurationType)' == 'Application'">
     <PropertyGroup>
       <_VsEdk2Module Condition="'$(VsEdk2ModuleType)' == 'UEFI_APPLICATION'">Application</_VsEdk2Module>
@@ -77,7 +107,7 @@
     <Error Condition="!Exists('$(_VsEdk2ModuleLib)')" Text="Missing VsEdk2 module library '$(_VsEdk2ModuleLib)'." />
     <ItemGroup>
       <Link>
-        <AdditionalDependencies>$(_VsEdk2ModuleLib);$(VsEdk2LibDir)\VsEdk2.Cxx.lib;%(Link.AdditionalDependencies)</AdditionalDependencies>
+        <AdditionalDependencies>$(_VsEdk2ModuleLib);$(VsEdk2LibDir)\VsEdk2.Cxx.lib;$(VsEdk2Library);%(Link.AdditionalDependencies)</AdditionalDependencies>
       </Link>
       <Link Condition="'$(VsEdk2ModuleType)' == 'UEFI_APPLICATION' and ('%(Link.SubSystem)' == 'Console' or '%(Link.SubSystem)' == 'Windows')">
         <SubSystem>EFI Application</SubSystem>

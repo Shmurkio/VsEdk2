@@ -49,4 +49,5 @@ typedef struct {
   EFI_MMRAM_DESCRIPTOR    Descriptor[1];
 } EFI_MMRAM_HOB_DESCRIPTOR_BLOCK;
 
-extern EFI_GUID  gEfiMmPeiSmramMemoryReserveGuid;
+extern EFI_GUID  gEfiMmPeiMmramMemoryReserveGuid;
+#define gEfiMmPeiSmramMemoryReserveGuid  gEfiMmPeiMmramMemoryReserveGuid

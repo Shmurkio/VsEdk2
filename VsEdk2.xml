@@ -16,6 +16,8 @@
     <EnumValue Name="DXE_SMM_DRIVER" DisplayName="SMM Driver (traditional)" />
     <EnumValue Name="MM_STANDALONE" DisplayName="Standalone MM Driver" />
   </EnumProperty>
+  <StringProperty Name="VsEdk2RuntimeHeapPages" DisplayName="Runtime C++ heap (pages)" Category="Build"
+                  Description="DXE runtime drivers only. Reserve this many 4 KiB runtime pages before C++ initialization. Zero uses the boot pool until ExitBootServices." />
   <StringProperty Name="VsEdk2FileGuid" DisplayName="File GUID" Category="Firmware"
                   Description="Unique firmware file GUID. Defaults to the Visual Studio project GUID." />
   <StringProperty Name="VsEdk2RequiredProtocols" DisplayName="Required Protocols" Category="Firmware"

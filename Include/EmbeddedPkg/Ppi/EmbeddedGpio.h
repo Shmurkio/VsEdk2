@@ -136,4 +136,5 @@ struct _EMBEDDED_GPIO_PPI {
   EMBEDDED_GPIO_SET_PULL    SetPull;
 };
 
-extern EFI_GUID  gEmbeddedGpioPpiGuid;
+extern EFI_GUID  gEdkiiEmbeddedGpioPpiGuid;
+#define gEmbeddedGpioPpiGuid  gEdkiiEmbeddedGpioPpiGuid

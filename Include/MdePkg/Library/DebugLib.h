@@ -319,6 +319,7 @@ DebugPrintLevelEnabled (
 
 /**
   Internal worker macro that calls DebugAssert().
+  Use an SDK-specific name because the Microsoft CRT defines _ASSERT.
 
   This macro calls DebugAssert(), passing in the filename, line number, and an
   expression that evaluated to FALSE.
@@ -347,19 +348,16 @@ UnitTestDebugAssert (
   IN CONST CHAR8  *Description
   );
 
-  #if defined (_ASSERT)
-    #undef _ASSERT
-  #endif
   #if defined (__FILE_NAME__)
-#define _ASSERT(Expression)  UnitTestDebugAssert (__FILE_NAME__, DEBUG_LINE_NUMBER, DEBUG_EXPRESSION_STRING (Expression))
+#define VSEDK2_INTERNAL_ASSERT(Expression)  UnitTestDebugAssert (__FILE_NAME__, DEBUG_LINE_NUMBER, DEBUG_EXPRESSION_STRING (Expression))
   #else
-#define _ASSERT(Expression)  UnitTestDebugAssert (__FILE__, DEBUG_LINE_NUMBER, DEBUG_EXPRESSION_STRING (Expression))
+#define VSEDK2_INTERNAL_ASSERT(Expression)  UnitTestDebugAssert (__FILE__, DEBUG_LINE_NUMBER, DEBUG_EXPRESSION_STRING (Expression))
   #endif
 #else
   #if defined (__FILE_NAME__)
-#define _ASSERT(Expression)  DebugAssert (__FILE_NAME__, DEBUG_LINE_NUMBER, DEBUG_EXPRESSION_STRING (Expression))
+#define VSEDK2_INTERNAL_ASSERT(Expression)  DebugAssert (__FILE_NAME__, DEBUG_LINE_NUMBER, DEBUG_EXPRESSION_STRING (Expression))
   #else
-#define _ASSERT(Expression)  DebugAssert (__FILE__, DEBUG_LINE_NUMBER, DEBUG_EXPRESSION_STRING (Expression))
+#define VSEDK2_INTERNAL_ASSERT(Expression)  DebugAssert (__FILE__, DEBUG_LINE_NUMBER, DEBUG_EXPRESSION_STRING (Expression))
   #endif
 #endif
 
@@ -405,7 +403,7 @@ UnitTestDebugAssert (
     do {                            \
       if (DebugAssertEnabled ()) {  \
         if (!(Expression)) {        \
-          _ASSERT (Expression);     \
+          VSEDK2_INTERNAL_ASSERT (Expression); \
           ANALYZER_UNREACHABLE ();  \
         }                           \
       }                             \
@@ -465,7 +463,7 @@ UnitTestDebugAssert (
       if (DebugAssertEnabled ()) {                                                       \
         if (EFI_ERROR (StatusParameter)) {                                               \
           DEBUG ((DEBUG_ERROR, "\nASSERT_EFI_ERROR (Status = %r)\n", StatusParameter));  \
-          _ASSERT (!EFI_ERROR (StatusParameter));                                        \
+          VSEDK2_INTERNAL_ASSERT (!EFI_ERROR (StatusParameter));                         \
         }                                                                                \
       }                                                                                  \
     } while (FALSE)
@@ -497,7 +495,7 @@ UnitTestDebugAssert (
         if (RETURN_ERROR (StatusParameter)) {                           \
           DEBUG ((DEBUG_ERROR, "\nASSERT_RETURN_ERROR (Status = %r)\n", \
             StatusParameter));                                          \
-          _ASSERT (!RETURN_ERROR (StatusParameter));                    \
+          VSEDK2_INTERNAL_ASSERT (!RETURN_ERROR (StatusParameter));     \
         }                                                               \
       }                                                                 \
     } while (FALSE)
@@ -540,11 +538,11 @@ UnitTestDebugAssert (
         ASSERT (Guid != NULL);                                                          \
         if (Handle == NULL) {                                                           \
           if (!EFI_ERROR (gBS->LocateProtocol ((EFI_GUID *)Guid, NULL, &Instance))) {   \
-            _ASSERT (Guid already installed in database);                               \
+            VSEDK2_INTERNAL_ASSERT (Guid already installed in database);                \
           }                                                                             \
         } else {                                                                        \
           if (!EFI_ERROR (gBS->HandleProtocol (Handle, (EFI_GUID *)Guid, &Instance))) { \
-            _ASSERT (Guid already installed on Handle);                                 \
+            VSEDK2_INTERNAL_ASSERT (Guid already installed on Handle);                  \
           }                                                                             \
         }                                                                               \
       }                                                                                 \
@@ -659,7 +657,7 @@ UnitTestDebugAssert (
 #if !defined (MDEPKG_NDEBUG)
 #define CR(Record, TYPE, Field, TestSignature)                                              \
     (DebugAssertEnabled () && (BASE_CR (Record, TYPE, Field)->Signature != TestSignature)) ?  \
-    (TYPE *) (_ASSERT (CR has Bad Signature), Record) :                                       \
+    (TYPE *) (VSEDK2_INTERNAL_ASSERT (CR has Bad Signature), Record) :                        \
     (BASE_CR (Record, TYPE, Field)->Signature != TestSignature) ?                             \
     NULL :                                                                                    \
     BASE_CR (Record, TYPE, Field)

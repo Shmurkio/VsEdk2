@@ -71,4 +71,5 @@ struct _EDKII_REDFISH_CONFIG_HANDLER_PROTOCOL {
   EDKII_REDFISH_CONFIG_HANDLER_PROTOCOL_STOP    Stop;
 };
 
-extern EFI_GUID  gdkIIRedfishConfigHandlerProtocolGuid;
+extern EFI_GUID  gEdkIIRedfishConfigHandlerProtocolGuid;
+#define gdkIIRedfishConfigHandlerProtocolGuid  gEdkIIRedfishConfigHandlerProtocolGuid

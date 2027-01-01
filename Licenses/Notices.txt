@@ -1,11 +1,11 @@
-EDK II, edk2-stable202611 (556dcfb466e9f05affeaff881d738807f8156d3c)
-https://github.com/tianocore/edk2/tree/edk2-stable202611
+EDK II (556dcfb466e9f05affeaff881d738807f8156d3c)
+https://github.com/tianocore/edk2
 
-Include contains the public EDK II package headers. VsEdk2.lib contains x64
-MdePkg library instances. The x64 assembler sources use
-Microsoft Macro Assembler syntax. Guids.c contains the GUID, protocol and PPI
-definitions from the MdePkg, MdeModulePkg and ShellPkg package declarations.
-FixedPcd.h and FixedPcd.inc use the MdePkg defaults. X64/ProcessorBind.h
+Include contains the public EDK II package headers. VsEdk2.lib contains selected
+x64 library instances from MdePkg, MdeModulePkg, NetworkPkg and ShellPkg.
+BaseLib uses upstream x64 NASM assembly. Guids.c contains the common and X64
+GUID, protocol and PPI definitions from all exported package declarations.
+FixedPcd.h and FixedPcd.inc use the selected packages' defaults. X64/ProcessorBind.h
 uses the native 16-bit wchar_t for CHAR16 when MSVC compiles C++ with its
 default wchar_t setting.
 
@@ -14,16 +14,13 @@ MdePkg/Library/StackCheckLib/X64/CheckCookieMsvc.nasm from the revision above.
 Copyright (c) Microsoft Corporation. SPDX-License-Identifier: BSD-2-Clause-Patent.
 The SDK capitalizes the initial letters of the Xen header paths.
 
-The producer project's Debug and Release configurations use the installed MSVC
-cookie checker. Library/StackCheckLib supplies the firmware cookie initialization,
+The SDK supplies the firmware cookie initialization,
 stack page probe and MdePkg failure interrupt (0x42). Images linked with the
 same archive share its initial build-time cookie. An unprotected startup stub
 can call __security_init_cookie before entering any /GS-protected function
 to refresh the cookie when the CPU provides RDRAND.
 
-Library/BaseLib/X64/Thunk16.asm uses the upstream MASM implementation from
-UDK2017 (6acd6781ba4f2bc0d397ed7b1f1115b9569634b1). Its license is
-UDK2017-License.txt. See EDK-II-License.txt, OVMF-License.txt and the
+See EDK-II-License.txt, OVMF-License.txt and the
 notices in the individual source files for the other components.
 
 Copyright (C) 2018 - 2019, Intel Corporation. All rights reserved.

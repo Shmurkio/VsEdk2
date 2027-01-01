@@ -332,7 +332,7 @@ EfiInitializeLock (
       if (DebugAssertEnabled ()) {                      \
         ASSERT (LockParameter != NULL);                 \
         if ((LockParameter)->Lock != EfiLockAcquired) { \
-          _ASSERT (LockParameter not locked);           \
+          VSEDK2_INTERNAL_ASSERT (LockParameter not locked); \
         }                                               \
       }                                                 \
     } while (FALSE)
